@@ -1,5 +1,5 @@
 """
-Feature Schema Registry for Predictive Maintenance Intelligence System.
+Feature Schema Registry for MECHVISTA.
 Maintains versioned feature contracts, strict feature whitelists, physical units,
 and validation rules for incoming telemetry and vibration features.
 """
