@@ -81,7 +81,7 @@ export function LoginModal() {
           </div>
           <div>
             <h1 id="login-modal-title" className="text-sm font-bold text-white tracking-wide uppercase">
-              Predictive Maintenance Intelligence
+              MECHVISTA
             </h1>
             <p className="text-xs text-slate-400">
               Authorized Operator &amp; Engineering Sign-In
