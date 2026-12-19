@@ -1,5 +1,5 @@
 """
-Data loading and validation module for Predictive Maintenance Intelligence System.
+Data loading and validation module for MECHVISTA.
 Provides reproducible dataset loading, strict schema checks, and integrity verification.
 """
 
