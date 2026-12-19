@@ -1,5 +1,5 @@
 """
-Production prediction interface for Predictive Maintenance Intelligence System.
+Production prediction interface for MECHVISTA.
 Safely loads the trained Pipeline artifact and metadata, validates incoming telemetry,
 and computes model-estimated anomaly scores and maintenance decision statuses.
 """
