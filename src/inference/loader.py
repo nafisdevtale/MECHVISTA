@@ -1,5 +1,5 @@
 """
-Artifact Loader for Predictive Maintenance Intelligence System.
+Artifact Loader for MECHVISTA.
 Safely resolves local model paths, prevents directory traversal, verifies SHA-256 checksums,
 and caches deserialized pipeline objects.
 """
