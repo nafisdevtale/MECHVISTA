@@ -1,8 +1,8 @@
 # STAGE 5A DEPLOYMENT RUNBOOK
 ## Backend Containerization, Persistent Volume Storage & Operations
 
-**Project:** Predictive Maintenance Intelligence System  
-**Repository:** `nafisdevtale/predictive-maintenance-intelligence`  
+**Project:** MECHVISTA  
+**Repository:** `nafisdevtale/MECHVISTA`  
 **Milestone:** Stage 5A  
 **Architecture:** Decoupled (Next.js 14 Frontend on Vercel; FastAPI Backend in Docker Container)  
 **Document Revision:** 1.0.0 (Production Verified)  
@@ -11,14 +11,14 @@
 
 ## 1. ARCHITECTURAL OVERVIEW & DEPLOYMENT TOPOLOGY
 
-The Predictive Maintenance Intelligence System operates a decoupled topology:
-* **Frontend:** High-performance Next.js 14 App Router dashboard deployed independently on Vercel at `https://predictive-maintenance-intelligence-gilt.vercel.app`.
+The MECHVISTA operates a decoupled topology:
+* **Frontend:** High-performance Next.js 14 App Router dashboard deployed independently on Vercel at `https://MECHVISTA-gilt.vercel.app`.
 * **Backend:** Stateful FastAPI Python 3.12 service containerized via Docker and mounted with a persistent block storage volume.
 
 ```
 +-----------------------------------------------------------------------------------------+
 |                                      Vercel Edge                                        |
-|             Frontend Dashboard: https://predictive-maintenance-intelligence-gilt.vercel.app |
+|             Frontend Dashboard: https://MECHVISTA-gilt.vercel.app |
 +-----------------------------------------------------------------------------------------+
                                            |
                                  HTTPS REST API Requests
@@ -106,7 +106,7 @@ Configure the following environment variables in your container deployment envir
 |---|---|---|
 | `ENVIRONMENT` | `production` | Enables strict startup validation and disables automatic database recreation. |
 | `DATABASE_PATH` | `/app/data/production_maintenance.db` | Absolute path to persistent SQLite database on the mounted volume. |
-| `ALLOWED_ORIGINS` | `https://predictive-maintenance-intelligence-gilt.vercel.app` | Restricts CORS strictly to the production frontend domain. |
+| `ALLOWED_ORIGINS` | `https://MECHVISTA-gilt.vercel.app` | Restricts CORS strictly to the production frontend domain. |
 | `ENABLE_PREVIEW_CORS` | `false` | Disables regex matching for preview domains in production. |
 | `ENABLE_CWRU_RESEARCH_INFERENCE` | `false` | Preserves research gating boundaries by keeping academic CWRU models inactive. |
 | `JWT_SECRET_KEY` | High-entropy random string (32+ chars) | Cryptographic signing key for HMAC-SHA256 session tokens. |
@@ -157,7 +157,7 @@ docker run -d \
   -p 8000:8000 \
   -e ENVIRONMENT=production \
   -e DATABASE_PATH=/app/data/production_maintenance.db \
-  -e ALLOWED_ORIGINS=https://predictive-maintenance-intelligence-gilt.vercel.app \
+  -e ALLOWED_ORIGINS=https://MECHVISTA-gilt.vercel.app \
   -e ENABLE_CWRU_RESEARCH_INFERENCE=false \
   -e JWT_SECRET_KEY="generate-a-secure-32-char-random-key-here" \
   -e BOOTSTRAP_ADMIN_PASSWORD="YourSecureAdminPassphrase2026!" \
