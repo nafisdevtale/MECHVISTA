@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 import joblib
 import numpy as np
+import sklearn
 import pandas as pd
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.linear_model import LogisticRegression
@@ -290,6 +291,7 @@ def train_and_evaluate_models() -> Dict[str, Any]:
     # Metadata and Complete Report
     metadata = {
         "selected_model": selected_model_name,
+        "scikit_learn_version": sklearn.__version__,
         "selected_pipeline_path": (
             "models/random_forest_pipeline.joblib"
             if selected_model_name == "Random Forest"
