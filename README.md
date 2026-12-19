@@ -1,10 +1,10 @@
 <!--
-MECHVISTA — MECHVISTA
+MECHVISTA | Predictive Maintenance Intelligence
 Project documentation maintained by Nafis Devtale.
 -->
 
 <p align="center">
-  <img src="assets/mechvista-banner.svg" alt="MECHVISTA — MECHVISTA" width="100%" />
+  <img src="assets/mechvista-banner.svg" alt="MECHVISTA | Predictive Maintenance Intelligence" width="100%" />
 </p>
 
 <p align="center">
