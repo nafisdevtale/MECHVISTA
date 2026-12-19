@@ -1,5 +1,5 @@
 """
-Model and Dataset Compatibility Engine for Predictive Maintenance Intelligence System.
+Model and Dataset Compatibility Engine for MECHVISTA.
 Validates multi-dimensional request constraints across dataset identity, model track,
 task type, feature schemas, versions, and lifecycle states before any inference.
 """
