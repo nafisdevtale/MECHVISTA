@@ -3,7 +3,7 @@ import "./globals.css";
 import { AuthProvider } from "@/context/AuthContext";
 
 export const metadata: Metadata = {
-  title: "Predictive Maintenance Intelligence System",
+  title: "MECHVISTA",
   description:
     "Industrial Condition-Based Monitoring and Anomaly Estimation Dashboard (UCI AI4I 2020 Benchmark)",
 };
