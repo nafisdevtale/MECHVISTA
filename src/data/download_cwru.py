@@ -738,7 +738,7 @@ def download_recording(
     logger.info("Downloading %s from %s ...", filename, source_url)
     req = urllib.request.Request(
         source_url,
-        headers={"User-Agent": "Predictive-Maintenance-Intelligence-CWRU-Downloader/1.0"},
+        headers={"User-Agent": "MECHVISTA-CWRU-Downloader/1.0"},
     )
 
     start_time = time.time()
