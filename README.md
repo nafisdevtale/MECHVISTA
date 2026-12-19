@@ -319,6 +319,34 @@ Production settings are validated at startup. Never commit database connection s
 
 ---
 
+## Demo login credentials
+
+### Deployed dashboard
+
+Open the live dashboard: **[https://mechvista.vercel.app](https://mechvista.vercel.app)**.
+
+The backend provisions these account usernames when its user database is first initialized:
+
+| Account | Username | Production password |
+|---|---|---|
+| Administrator | `admin` | The private value configured as `BOOTSTRAP_ADMIN_PASSWORD` at initial database provisioning |
+| Operator | `operator` | The private value configured as `BOOTSTRAP_OPERATOR_PASSWORD` at initial database provisioning |
+
+**There is no shared or hard-coded production password.** The production passwords are private deployment secrets and must not be published in this repository. Changing either environment variable after the accounts have been created does **not** change the existing account password; the database stores the password hash and the bootstrap process does not overwrite existing users. If a deployed password has been lost, retrieve it from the secure credential record used during initial provisioning or carry out an authorised password reset against the existing user database. Do not re-run first-time database bootstrap on a populated database.
+
+### Local development defaults only
+
+For a fresh local SQLite development database, when the bootstrap variables are not set, the non-production defaults are:
+
+| Account | Username | Local-only password |
+|---|---|---|
+| Administrator | `admin` | `AdminPass123!` |
+| Operator | `operator` | `OperatorPass123!` |
+
+These local defaults are **not production credentials**. For a local setup, preferably set your own values for `BOOTSTRAP_ADMIN_PASSWORD` and `BOOTSTRAP_OPERATOR_PASSWORD` before the first application startup. If the local users table already contains accounts, changing those variables will not reset existing passwords.
+
+---
+
 ## Technology stack
 
 | Layer | Main technologies |
