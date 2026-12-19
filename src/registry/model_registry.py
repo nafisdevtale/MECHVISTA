@@ -1,5 +1,5 @@
 """
-Model Registry for Predictive Maintenance Intelligence System.
+Model Registry for MECHVISTA.
 Maintains model catalog, track associations, task bindings, versioning,
 provenance checksums, and lifecycle states (EXPERIMENTAL -> ACCEPTED_RESEARCH -> ACCEPTED_FOR_PRODUCTION).
 """
