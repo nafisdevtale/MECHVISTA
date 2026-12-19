@@ -1,5 +1,5 @@
 /**
- * Typed API Client for the Predictive Maintenance Intelligence FastAPI Backend.
+ * Typed API Client for the MECHVISTA FastAPI Backend.
  * Stage 5B.2.1: Centralized authenticated API client supporting custom signed Bearer tokens.
  */
 
