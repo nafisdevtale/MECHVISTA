@@ -39,7 +39,6 @@ from src.rul.router import rul_router
 from src.security.auth import UserRole
 from src.security.middleware import require_cwru_research_enabled, require_role
 from src.security.router import auth_router
-from src.security.provisioning import provisioning_router
 from src.observability.metrics import observability_router
 from src.registry import (
     ArtifactIntegrityError,
@@ -594,7 +593,6 @@ app.include_router(telemetry_router)
 app.include_router(diagnostics_router)
 app.include_router(rul_router)
 app.include_router(auth_router)
-app.include_router(provisioning_router)
 app.include_router(observability_router)
 
 
