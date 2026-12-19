@@ -1,5 +1,5 @@
 # ==============================================================================
-# Production Dockerfile for Predictive Maintenance Intelligence Backend
+# Production Dockerfile for MECHVISTA Backend
 # ==============================================================================
 # Multi-stage build using official Python 3.12 slim Debian bookworm base.
 # Runs as unprivileged system user (UID 10001) with persistent SQLite volume at /app/data.
@@ -26,7 +26,7 @@ RUN pip install --no-cache-dir --default-timeout=120 --retries=5 \
 FROM python:3.12-slim-bookworm AS runtime
 
 LABEL maintainer="Nafis Devtale <nafisdevtale7@gmail.com>"
-LABEL description="Predictive Maintenance Intelligence System - Production FastAPI Container"
+LABEL description="MECHVISTA - Production FastAPI Container"
 
 WORKDIR /app
 
