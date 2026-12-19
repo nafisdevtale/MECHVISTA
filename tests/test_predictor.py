@@ -128,6 +128,21 @@ def test_predictor_warning_threshold_and_decision_boundaries(sample_reading):
     assert res["warning_threshold_ratio"] == 0.70
 
 
+def test_predictor_rejection_of_sklearn_version_mismatch(tmp_path):
+    """Rejects a serialized model when the runtime does not match its recorded sklearn version."""
+    import copy
+
+    mismatched_metadata = copy.deepcopy(ProductionPredictor().metadata)
+    mismatched_metadata["scikit_learn_version"] = "0.0.0"
+
+    meta_file = tmp_path / "sklearn_version_mismatch.json"
+    with open(meta_file, "w") as f:
+        json.dump(mismatched_metadata, f)
+
+    with pytest.raises(RuntimeError, match="scikit-learn version mismatch"):
+        ProductionPredictor(metadata_path=meta_file)
+
+
 def test_predictor_sha256_integrity_check_failure(sample_reading, tmp_path):
     """Verifies that corrupted model artifact triggers a RuntimeError on SHA-256 mismatch."""
     import copy
