@@ -1,6 +1,6 @@
 # Render Deployment Guide — FastAPI Backend (Docker + Persistent Disk)
 
-**Project:** Predictive Maintenance Intelligence System  
+**Project:** MECHVISTA  
 **Deployment Topology:** Next.js Frontend on Vercel + Stateful FastAPI Backend on Render Docker Web Service  
 **Database Engine:** SQLite (WAL mode) mounted on Render Persistent Disk (`/app/data`)
 
