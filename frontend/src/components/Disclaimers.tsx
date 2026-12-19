@@ -23,7 +23,7 @@ export function ApiDisconnectedAlert({ onRetry }: { onRetry: () => void }) {
       <div className="flex items-center gap-2">
         <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
         <span>
-          <strong className="font-semibold">Backend Offline:</strong> Unable to connect to the predictive intelligence service. Sensor inference and live simulator endpoints are currently unreachable.
+          <strong className="font-semibold">Backend Offline:</strong> Unable to connect to the MECHVISTA service. Sensor inference and live simulator endpoints are currently unreachable.
         </span>
       </div>
       <button
