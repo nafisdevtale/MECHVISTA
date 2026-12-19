@@ -252,7 +252,7 @@ def get_overview(
     predictor = get_predictor()
 
     return {
-        "dataset_name": "UCI AI4I 2020 MECHVISTA Dataset",
+        "dataset_name": "UCI AI4I 2020 Predictive Maintenance Dataset",
         "doi": "https://doi.org/10.24432/C5HS5C",
         "license": "CC BY 4.0",
         "total_observations": 10000,
