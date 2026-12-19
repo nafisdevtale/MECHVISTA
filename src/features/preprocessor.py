@@ -1,5 +1,5 @@
 """
-Preprocessing and feature engineering pipeline for Predictive Maintenance Intelligence System.
+Preprocessing and feature engineering pipeline for MECHVISTA.
 Guarantees zero-leakage transformations, scikit-learn Pipeline compatibility, and Joblib serialization.
 """
 
