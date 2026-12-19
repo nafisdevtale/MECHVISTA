@@ -334,6 +334,9 @@ The backend provisions these account usernames when its user database is first i
 
 **There is no shared or hard-coded production password.** The production passwords are private deployment secrets and must not be published in this repository. Changing either environment variable after the accounts have been created does **not** change the existing account password; the database stores the password hash and the bootstrap process does not overwrite existing users. If a deployed password has been lost, retrieve it from the secure credential record used during initial provisioning or carry out an authorised password reset against the existing user database. Do not re-run first-time database bootstrap on a populated database.
 
+
+**PostgreSQL deployment note:** The FastAPI runtime does not automatically create PostgreSQL users. Initial accounts are provisioned explicitly from a trusted operations environment with `python -m src.storage.postgres_bootstrap`, using `DATABASE_URL`, `BOOTSTRAP_ADMIN_PASSWORD` and `BOOTSTRAP_OPERATOR_PASSWORD`. This command creates the two accounts only when the users table is empty; it reports existing accounts and does not reset their passwords. The API currently has no self-service password-reset endpoint.
+
 ### Local development defaults only
 
 For a fresh local SQLite development database, when the bootstrap variables are not set, the non-production defaults are:
