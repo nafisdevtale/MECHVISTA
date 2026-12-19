@@ -1,5 +1,5 @@
 """
-Simulated sensor stream engine for Predictive Maintenance Intelligence System.
+Simulated sensor stream engine for MECHVISTA.
 Generates physically plausible, changing sensor telemetry within empirical dataset bounds.
 Completely software-only, deterministic, serializable, and independent of frontend/hardware.
 """
