@@ -1,14 +1,14 @@
 <!--
-MECHVISTA — Predictive Maintenance Intelligence
+MECHVISTA — MECHVISTA
 Project documentation maintained by Nafis Devtale.
 -->
 
 <p align="center">
-  <img src="assets/mechvista-banner.svg" alt="MECHVISTA — Predictive Maintenance Intelligence" width="100%" />
+  <img src="assets/mechvista-banner.svg" alt="MECHVISTA — MECHVISTA" width="100%" />
 </p>
 
 <p align="center">
-  <a href="https://github.com/nafisdevtale/predictive-maintenance-intelligence"><img src="https://img.shields.io/badge/PROJECT-MECHVISTA-142B35?style=for-the-badge" alt="MECHVISTA" /></a>
+  <a href="https://github.com/nafisdevtale/MECHVISTA"><img src="https://img.shields.io/badge/PROJECT-MECHVISTA-142B35?style=for-the-badge" alt="MECHVISTA" /></a>
   <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12" />
   <img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
   <img src="https://img.shields.io/badge/Next.js-14-111111?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 14" />
@@ -115,7 +115,7 @@ The platform currently exposes three distinct modelling areas. Their data source
 
 ### 01 — AI4I 2020 machine-failure benchmark
 
-**Task:** Binary classification of the Machine failure target using the UCI AI4I 2020 Predictive Maintenance dataset.
+**Task:** Binary classification of the Machine failure target using the UCI AI4I 2020 MECHVISTA dataset.
 
 - 10,000 synthetic observations.
 - Six original predictors: product type, air temperature, process temperature, rotational speed, torque and tool wear.
@@ -346,8 +346,8 @@ Production settings are validated at startup. Never commit database connection s
 ### 1. Clone and prepare the backend
 
 ```bash
-git clone https://github.com/nafisdevtale/predictive-maintenance-intelligence.git
-cd predictive-maintenance-intelligence
+git clone https://github.com/nafisdevtale/MECHVISTA.git
+cd MECHVISTA
 
 python3.12 -m venv .venv
 source .venv/bin/activate
@@ -496,7 +496,7 @@ The test suite covers data validation, feature engineering, model pipelines, eva
 
 ## Data, research and provenance
 
-### AI4I 2020 Predictive Maintenance Dataset
+### AI4I 2020 MECHVISTA Dataset
 
 - Source: [UCI Machine Learning Repository — AI4I 2020](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)
 - DOI: [10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C)
@@ -516,7 +516,7 @@ The current RUL estimator uses synthetic degradation trajectories. It does not c
 ## Repository map
 
 ```text
-predictive-maintenance-intelligence/
+MECHVISTA/
 ├── app.py                      # FastAPI application entrypoint
 ├── src/
 │   ├── data/                   # Dataset download and validation
