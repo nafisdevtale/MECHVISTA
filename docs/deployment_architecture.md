@@ -1,5 +1,5 @@
 # PRODUCTION DEPLOYMENT & SCALABILITY ARCHITECTURE
-## Predictive Maintenance Intelligence System (Stage 4)
+## MECHVISTA (Stage 4)
 
 **Document Version:** 1.0.0  
 **Status:** Certified Engineering Architecture  
@@ -9,7 +9,7 @@
 
 ## 1. Executive System Overview
 
-The **Predictive Maintenance Intelligence System** is an enterprise-grade, multi-track predictive maintenance platform engineered to combine:
+The **MECHVISTA** is an enterprise-grade, multi-track predictive maintenance platform engineered to combine:
 1. **High-Frequency Real-Time Telemetry Ingestion:** Sub-second edge accelerometer and scalar sensor streams processed through isolated circular sliding-window buffers.
 2. **Automated Signal Processing & Operational Feature Extraction:** Continuous 12-feature vibration characterization (`operational_vibration_features_v1`) decoupled from offline research schemas.
 3. **Statistical & Unsupervised Anomaly Detection:** Continuous anomaly scoring $[0.0, 1.0]$ with robust baseline z-scoring and Isolation Forest estimators.
