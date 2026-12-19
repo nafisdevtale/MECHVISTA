@@ -1,387 +1,526 @@
-# Predictive Maintenance Intelligence System
+<!--
+MECHVISTA — Predictive Maintenance Intelligence
+Project documentation maintained by Nafis Devtale.
+-->
 
-An end-to-end, college-level Data Science and Machine Learning project for industrial machine failure prediction, statistical condition monitoring, and live sensor simulation.
+<p align="center">
+  <img src="assets/mechvista-banner.svg" alt="MECHVISTA — Predictive Maintenance Intelligence" width="100%" />
+</p>
 
-> **EDUCATIONAL & ETHICAL DISCLAIMER**  
-> This system is built for educational, academic, and research demonstration purposes utilizing the benchmark UCI AI4I 2020 Predictive Maintenance dataset. Model outputs, simulated sensor streams, and failure predictions are educational statistical estimations and must **not** be used for safety-critical diagnostics, operational shutdown controls, or life-critical machinery environments.
+<p align="center">
+  <a href="https://github.com/nafisdevtale/predictive-maintenance-intelligence"><img src="https://img.shields.io/badge/PROJECT-MECHVISTA-142B35?style=for-the-badge" alt="MECHVISTA" /></a>
+  <img src="https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.12" />
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" />
+  <img src="https://img.shields.io/badge/Next.js-14-111111?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 14" />
+  <img src="https://img.shields.io/badge/scikit--learn-ML-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="scikit-learn" />
+</p>
 
----
+<p align="center">
+  <strong>Condition monitoring · Predictive modelling · Bearing diagnostics · Telemetry · RUL research</strong>
+</p>
 
-## 📌 Project Overview
-Industrial downtime costs manufacturing facilities thousands of dollars per hour. Predictive Maintenance (PdM) leverages machine sensor telemetries to anticipate equipment breakdown before failure occurs.
-
-This project implements:
-1. **Strict Data Leakage Prevention:** Total exclusion of identification tags (`UDI`, `Product ID`) and failure-cause indicators (`TWF`, `HDF`, `PWF`, `OSF`, `RNF`) from the predictor feature space when forecasting `Machine failure`.
-2. **Reproducible Preprocessing & Modeling:** Encapsulation of scalers, one-hot encoders, and estimators in unified scikit-learn `Pipeline` artifacts, fitted strictly on training data (stratified 80/20 split).
-3. **Imbalance-Aware Learning:** Baseline Logistic Regression and tuned Random Forest models calibrated using balanced class weights, evaluated through Precision-Recall AUC (PR-AUC), ROC-AUC, Precision, Recall, and Confusion Matrices.
-4. **Statistical Rigor with SciPy:** Two-sample Mann-Whitney U tests with Benjamini-Hochberg False Discovery Rate (FDR) corrections, and Chi-square contingency tests evaluating operational differences across failure states.
-5. **Modern Decoupled Web Application:** High-performance Next.js 14 (App Router, TypeScript, Tailwind CSS, Recharts) frontend coupled with a stateless FastAPI Python prediction backend designed for local development and dual-project Vercel serverless deployment.
-
----
-
-## 🏗️ Architecture & Directory Structure
-```text
-predictive-maintenance-intelligence/
-├── app.py                         # Root FastAPI application entrypoint (Auto-detected by Vercel)
-├── .vercelignore                  # Vercel bundle optimization (excludes frontend, tests, raw data)
-├── .python-version                # Explicit Python 3.12 runtime instruction for Vercel
-├── .env.example                   # Backend environment configuration template (ALLOWED_ORIGINS)
-├── requirements.txt               # Lean production dependencies (FastAPI, scikit-learn, etc.)
-├── requirements-dev.txt           # Local development & testing dependencies (pytest, matplotlib, etc.)
-├── .gitignore                     # Git rules (tracks deployable models & outputs; excludes caches)
-├── README.md                      # Comprehensive project documentation
-├── data/
-│   ├── README.md                  # Dataset attribution, DOI citation & schema details
-│   └── ai4i2020.csv               # Raw dataset
-├── models/
-│   ├── logistic_regression_pipeline.joblib  # Fitted baseline pipeline artifact (3.7 KB)
-│   ├── random_forest_pipeline.joblib        # Fitted production pipeline artifact (2.5 MB)
-│   └── metadata.json                        # Model threshold and deployment metadata
-├── outputs/
-│   ├── model_evaluation_metrics.json        # Machine-readable out-of-fold & test metrics (44 KB)
-│   ├── statistical_analysis_report.json     # SciPy hypothesis test results & interpretations (5.6 KB)
-│   ├── statistical_tests_numeric.csv        # Non-parametric tests & FDR adjustments (1.0 KB)
-│   ├── contingency_table_type.csv           # Chi-Square contingency counts (67 B)
-│   └── figures/                             # Publication-grade Matplotlib plots
-├── src/
-│   ├── __init__.py
-│   ├── config.py                  # Core configuration, paths, and leakage boundaries
-│   ├── data/                      # Data downloader & schema validation loader
-│   ├── features/                  # FeatureEngineer (Temp diff, Power) & Stratified split
-│   ├── models/                    # Pipeline factories, cross-validation, & ProductionPredictor
-│   ├── stats/                     # Mann-Whitney U & Chi-Square testing engine
-│   └── simulator/                 # Stateless sensor stream mean-reverting stochastic engine
-├── tests/                         # 65 automated offline unit & API test suites
-│   ├── test_data.py               # Schema & integrity tests (10 tests)
-│   ├── test_features.py           # Feature engineering & transformation tests (8 tests)
-│   ├── test_statistics.py         # SciPy statistical testing & FDR tests (6 tests)
-│   ├── test_models.py             # Model fitting, scoring & serialization tests (9 tests)
-│   ├── test_simulator.py          # Deterministic sensor generator tests (7 tests)
-│   ├── test_predictor.py          # ProductionPredictor inference tests (9 tests)
-│   └── test_api.py                # FastAPI HTTP & Vercel entrypoint tests (16 tests)
-└── frontend/                      # Next.js 14 App Router Web Application
-    ├── package.json               # Frontend dependencies (React 18, Tailwind, Recharts)
-    ├── package-lock.json          # Deterministic lockfile for reproducible npm builds
-    ├── tsconfig.json              # Strict TypeScript configuration
-    ├── tailwind.config.ts         # Custom industrial & alert design palette
-    ├── postcss.config.mjs         # PostCSS configuration
-    ├── next.config.mjs            # Next.js configuration
-    ├── .eslintrc.json             # Next.js core web vitals linting
-    ├── .env.example               # Frontend template (NEXT_PUBLIC_API_BASE_URL)
-    └── src/
-        ├── app/
-        │   ├── globals.css        # Base styling
-        │   ├── layout.tsx         # Responsive HTML wrapper & metadata
-        │   └── page.tsx           # Main application state container with tabbed views
-        ├── components/
-        │   ├── OverviewView.tsx       # Fleet overview, KPIs, class distribution, sensor envelopes
-        │   ├── AssetsView.tsx         # Reference machine classes (L, M, H) & gateway state
-        │   ├── MonitoringView.tsx     # Simulated sensor telemetry trends & operational boundaries
-        │   ├── DiagnosticsView.tsx    # Live inference workbench & rule-based failure screening
-        │   ├── IntelligenceView.tsx   # Comparative model evaluation & SciPy hypothesis tests
-        │   ├── DataAuditView.tsx      # Benchmark provenance, citation, and session CSV export
-        │   ├── SimulatorView.tsx      # Development telemetry simulator & stochastic testbed
-        │   └── Disclaimers.tsx        # Safety disclosure and backend connection alerts
-        └── lib/
-            └── api.ts             # Typed REST API client
-```
+<p align="center">
+  <a href="#the-system">THE SYSTEM</a> &nbsp;·&nbsp;
+  <a href="#model-tracks">MODEL TRACKS</a> &nbsp;·&nbsp;
+  <a href="#results">RESULTS</a> &nbsp;·&nbsp;
+  <a href="#run-locally">RUN LOCALLY</a> &nbsp;·&nbsp;
+  <a href="#api-map">API MAP</a>
+</p>
 
 ---
 
-## 🚀 Local Development Setup
+> **Research and engineering demonstration.** MECHVISTA combines benchmark-trained models, simulated telemetry and application workflows to explore predictive maintenance. The AI4I dataset is synthetic, the operational machine baseline is illustrative, and the CWRU/RUL models have explicit research limitations. Nothing in this repository is validated for safety-critical industrial control, automatic shutdown or unsupervised maintenance decisions.
 
-### 1. Backend Setup (Terminal 1)
-```bash
-# 1. Activate virtual environment
-source .venv/bin/activate
+## The system
 
-# 2. Start FastAPI development server
-uvicorn app:app --port 8000 --reload
-```
-* Interactive Swagger API documentation: `http://localhost:8000/docs`
-* Health check: `http://localhost:8000/health`
+MECHVISTA started as a predictive-maintenance machine-learning project. It has grown into a modular condition-monitoring platform: data and model registries, multiple inference tracks, telemetry ingestion, operational diagnostics, alert handling, remaining-useful-life research, role-based access and a browser dashboard.
 
-### 2. Frontend Setup (Terminal 2)
-```bash
-# 1. Navigate to frontend directory
-cd frontend
+The goal is to make the full path inspectable:
 
-# 2. Configure local environment
-cp .env.example .env.local
+**measure → validate → extract features → evaluate condition → explain → record**
 
-# 3. Start Next.js development server
-npm run dev
-```
-* Interactive Web Application: `http://localhost:3000`
+It is not just a classifier wrapped in a dashboard. The repository separates benchmark inference from operational telemetry, keeps model and input contracts explicit, and documents where the available data does *not* support a real-world claim.
+
+### A tour through the platform
+
+| Area | What it does |
+|---|---|
+| **Overview** | Summarises benchmark and asset state, model status and condition indicators. |
+| **Assets** | Registers reference assets and their associated sensors. |
+| **Monitoring** | Displays sensor readings, vibration windows, condition trends and data-quality state. |
+| **Diagnostics** | Runs track-specific inference, reviews alerts and displays feature-attribution output. |
+| **Intelligence** | Compares model evaluation, statistical analysis and bearing RUL research. |
+| **Data & Audit** | Shows dataset provenance, model/schema metadata, audit information and session CSV export. |
+| **Simulator** | Generates controlled sensor scenarios for repeatable demonstrations and testing. |
 
 ---
 
-## ☁️ Vercel Deployment Guide (Dual Project Setup)
+## The system architecture
 
-The application is architected to deploy as **two independent Vercel projects** connected to the same GitHub repository:
+The frontend and backend are deliberately separated. The frontend handles the operator-facing workflow; the FastAPI service owns validation, model execution, telemetry processing, persistence and authorization.
 
 ```mermaid
-graph LR
-    User[Web Browser] --> Frontend[Vercel Project 1: Next.js Frontend]
-    Frontend -- NEXT_PUBLIC_API_BASE_URL --> Backend[Vercel Project 2: FastAPI Python Backend]
-    Backend --> ML[Serialized Pipeline: Random Forest + Scalers]
+flowchart LR
+    U[Engineer / Operator] --> FE[Next.js dashboard]
+    FE <-->|HTTPS / JSON| API[FastAPI service]
+
+    subgraph Inputs
+      AI[AI4I benchmark records]
+      CW[CWRU bearing features]
+      SIM[Telemetry simulator]
+      EXT[HTTP batch ingestion]
+      MQTT[MQTT adapter]
+    end
+
+    AI --> REG[Dataset + schema registry]
+    CW --> REG
+    REG --> INF[Track-aware inference engine]
+    SIM --> TEL[Telemetry pipeline]
+    EXT --> TEL
+    MQTT --> TEL
+
+    TEL --> BUF[Per-sensor buffers]
+    BUF --> WIN[Windowing + quality checks]
+    WIN --> FEAT[Operational feature extraction]
+    FEAT --> DIAG[Anomaly and diagnostic services]
+
+    INF --> DIAG
+    DIAG --> ALERT[Alert lifecycle + explainability]
+    DIAG --> RUL[Research RUL estimator]
+
+    API --> REG
+    API --> INF
+    API --> TEL
+    API --> DIAG
+    API --> RUL
+    API --> DB[(SQLite / PostgreSQL repositories)]
+    API --> SEC[JWT + role-based access]
+    ALERT --> DB
+    TEL --> DB
+    SEC --> DB
 ```
 
-### Preflight Verification Summary
-* **Serverless Bundle Size:** The primary model artifact (`models/random_forest_pipeline.joblib`) is only **2.5 MB**. With all precomputed JSON metrics (<50 KB), the entire backend function package is ~2.6 MB, far below Vercel's 50 MB compressed / 250 MB uncompressed function limit.
-* **Bundle Optimization:** `.vercelignore` strictly excludes `frontend/`, `tests/`, raw CSV data, and cache folders from the backend deployment bundle.
-* **Portable Path Resolution:** Model and output loaders use relative path resolution with fallback to `Path(__file__)`, eliminating hardcoded local development paths.
-* **Python Version:** `.python-version` pins `3.12` explicitly for Vercel's Python builder.
+### Engineering boundaries
+
+- **Benchmark inference is not operational telemetry inference.** AI4I and CWRU inputs are checked against versioned schemas. Operational vibration features are kept on their own track rather than being passed into incompatible benchmark models.
+- **Models travel with their contracts.** Dataset, task, model and schema identifiers are resolved through registries. Input feature order, numeric domains, missing-value policy, model lifecycle and artifact integrity are checked.
+- **The telemetry path is separate from offline training.** Incoming waveform batches are validated, buffered, windowed and converted into operational features before diagnostic services evaluate them.
+- **Persistence is behind repositories.** Local development and tests use SQLite in WAL mode. Production mode selects PostgreSQL through DATABASE_URL and fails closed if the database is not configured correctly.
 
 ---
 
-### Step 1: Push Repository to GitHub
-In your local repository:
-```bash
-git init
-git add .
-git commit -m "Initial commit: Predictive Maintenance Intelligence System"
-git branch -M main
-git remote add origin https://github.com/<your-username>/predictive-maintenance-intelligence.git
-git push -u origin main
-```
+## Model tracks
 
----
+The platform currently exposes three distinct modelling areas. Their data sources and evaluation boundaries are intentionally not interchangeable.
 
-### Step 2: Deploy Backend Project (Vercel Project 1)
-1. Go to [Vercel Dashboard](https://vercel.com/dashboard) and click **Add New... > Project**.
-2. Select your `predictive-maintenance-intelligence` GitHub repository.
-3. Configure the Project:
-   * **Project Name:** `predictive-maintenance-backend` (or your choice)
-   * **Framework Preset:** `Other`
-   * **Root Directory:** `./` (Leave as default root)
-   * **Build & Development Settings:** Leave all defaults empty (Vercel automatically detects root `app.py` and installs `requirements.txt`).
-4. **Environment Variables:**
-   * `ALLOWED_ORIGINS`: Set to `*` initially, or update to your frontend Vercel URL once Project 2 is deployed.
-5. Click **Deploy**.
-6. Once deployed, note down the production backend URL (e.g. `https://predictive-maintenance-backend.vercel.app`).
+### 01 — AI4I 2020 machine-failure benchmark
 
----
+**Task:** Binary classification of the Machine failure target using the UCI AI4I 2020 Predictive Maintenance dataset.
 
-### Step 3: Deploy Frontend Project (Vercel Project 2)
-1. In the Vercel Dashboard, click **Add New... > Project**.
-2. Select the **same** `predictive-maintenance-intelligence` GitHub repository again.
-3. Configure the Project:
-   * **Project Name:** `predictive-maintenance-frontend` (or your choice)
-   * **Framework Preset:** `Next.js`
-   * **Root Directory:** Click **Edit** and select `frontend`
-4. **Environment Variables:**
-   * `NEXT_PUBLIC_API_BASE_URL`: Enter your deployed backend URL from Step 2 (e.g. `https://predictive-maintenance-backend.vercel.app` without trailing slash).
-5. Click **Deploy**.
-6. Once deployed, copy your production frontend URL (e.g. `https://predictive-maintenance-frontend.vercel.app`).
+- 10,000 synthetic observations.
+- Six original predictors: product type, air temperature, process temperature, rotational speed, torque and tool wear.
+- Two engineered predictors: temperature difference and mechanical power.
+- Logistic Regression baseline and Random Forest model pipelines.
+- Preprocessing is stored with each estimator in a scikit-learn Pipeline.
+- The selected decision threshold is chosen by maximising F2 on five-fold out-of-fold training probabilities.
 
----
+**Leakage controls matter here.** UDI and Product ID are identifiers, not predictors. The failure-mode flags TWF, HDF, PWF, OSF and RNF are excluded because they reveal information that would not be available before the overall failure label is known.
 
-### Step 4: Secure Backend CORS (Post-Deployment Step)
-1. Return to your **Backend Project** on Vercel: **Settings > Environment Variables**.
-2. Update `ALLOWED_ORIGINS` to your exact frontend domain:
-   ```text
-   ALLOWED_ORIGINS=https://predictive-maintenance-frontend.vercel.app
-   ```
-3. Redeploy the backend to apply the restricted CORS allowlist.
+### 02 — CWRU bearing-fault research track
 
----
+Two separate research tasks use the Case Western Reserve University Bearing Data Center benchmark:
 
-## 🔍 Post-Deployment Smoke Testing Checklist
-
-Once deployed, verify each endpoint on your live Vercel backend and frontend:
-
-| Check | Endpoint / Action | Expected Result |
+| Task | Classes | Evaluation boundary |
 |---|---|---|
-| **1. Health** | `GET /health` | `{"status": "healthy", "model_ready": true, "model_name": "Random Forest"}` |
-| **2. API Docs** | `GET /docs` | Interactive Swagger UI renders all legacy and v2 endpoints |
-| **3. Overview** | `GET /api/overview` | Returns 10,000 total observations, 3.39% failure rate, cutoff 0.31 |
-| **4. Statistics** | `GET /api/statistics` | Returns 7 numeric tests with Benjamini-Hochberg FDR adjustments |
-| **5. Model Metrics** | `GET /api/model/metrics` | Returns genuine out-of-fold and held-out test evaluation scores |
-| **6. Legacy Predict** | `POST /api/predict` | With valid sensor JSON, returns anomaly score and operational status |
-| **7. V2 Track Config** | `GET /api/v2/config` | Returns multi-dataset track list and CWRU research gating status |
-| **8. V2 Predict API** | `POST /api/v2/predict` | Executes track-aware inference for AI4I or gated CWRU models |
-| **9. Simulator Step** | `POST /api/simulator/step` | With state payload, returns tick + 1, sensor reading, and prediction |
-| **10. Web Dashboard** | `https://<frontend-url>.vercel.app` | Header shows service status; track switcher and all 7 views render |
-| **11. Diagnostics Workbench** | Diagnostics Tab | Allows toggling between AI4I milling and CWRU bearing vibration diagnostics |
-| **12. CSV Export** | Data & Audit Tab | Click **Export Session CSV**; downloads clean CSV in browser |
+| Four-class health-state recognition | Normal, Ball, Inner Race, Outer Race | Recording-disjoint and operating-condition holdout protocols |
+| Three-class fault-mode diagnosis | Ball, Inner Race, Outer Race | Specimen-disjoint evaluation; Normal is excluded |
+
+The CWRU inference path is **disabled by default** and requires the explicit research feature flag ENABLE_CWRU_RESEARCH_INFERENCE. Its output probabilities are documented as uncalibrated tree-ensemble frequencies, not physical certainty.
+
+### 03 — Synthetic bearing degradation / RUL research
+
+The RUL module estimates remaining useful life from degradation features such as RMS progression, peak-to-peak growth, kurtosis trend, crest-factor trend, high-frequency energy ratio and window variation.
+
+**Provenance is important:** this model is trained on a physically motivated synthetic run-to-failure dataset. It does **not** train on raw NASA IMS sensor files. NASA IMS is referenced as a research provenance candidate, not as the model's training data.
 
 ---
 
-## 🏛️ Multi-Dataset Model Architecture (Stages 3C & 3D)
+## Results
 
-The platform supports independent industrial machine-learning tracks under a unified architecture governed by strict isolation boundaries:
+The numbers below are read from the evaluation artifacts committed in this repository. They describe benchmark evaluation, not expected performance on an unseen industrial plant.
 
-### Supported Tracks
+### AI4I Random Forest — held-out test set
 
-1. **AI4I Machine Failure Track (`ai4i_machine_failure`)**
-   - **Domain:** Synthetic CNC milling machine telemetry benchmark (UCI AI4I 2020; 10,000 observations).
-   - **Semantics:** Product quality variants (Type L, M, H) reflect dataset categorical tiers, not 3 independently registered physical fleet machines.
-   - **Task:** Binary failure classification (`ai4i_machine_failure_classification`).
-   - **Model:** `ai4i_machine_failure_rf_production` (`ACCEPTED_FOR_PRODUCTION`).
-   - **Input Schema:** `ai4i_tabular_v1` (6 features: Type, Air Temp, Process Temp, RPM, Torque, Tool Wear).
-   - **Calibration Status:** `STATISTICAL_ESTIMATE` (Synthetic benchmark anomaly score; not certified for physical shutdown).
+<details open>
+<summary><strong>Model results at the training-selected threshold of 0.31</strong></summary>
 
-2. **CWRU Bearing Fault Track (`cwru_bearing`)**
-   - **Domain:** Academic test rig accelerometer vibration (Case Western Reserve University Bearing Data Center; 56 recordings, 1,609 feature windows).
-   - **Semantics:** Reliance 2 hp test stand with SKF 6205-2RS bearings is a reference laboratory rig, not an operational machine owned or monitored by the user.
-   - **Tasks:**
-     - Four-Class Health State (`cwru_bearing_fault_4class`: Ball, Inner Race, Normal, Outer Race).
-     - Three-Class Fault Mode Diagnosis (`cwru_bearing_fault_3class`: Ball, Inner Race, Outer Race; Normal strictly excluded).
-   - **Models:** `cwru_bearing_fault_4class_rf_v1` and `cwru_bearing_fault_3class_rf_v1` (`ACCEPTED_RESEARCH`).
-   - **Input Schema:** `cwru_time_freq_16feat_v1` (16 approved time-frequency and envelope power features).
-   - **Calibration Status:** `UNCALIBRATED` (Raw tree-ensemble vote frequencies; do not interpret as true physical certainty).
-   - **Research Gating:** Governed by `ENABLE_CWRU_RESEARCH_INFERENCE=true` environment variable.
+| Metric | Held-out test result |
+|---|---:|
+| Average precision / PR-AUC | **0.8687** |
+| ROC-AUC | **0.9684** |
+| Precision | **0.6556** |
+| Recall | **0.8676** |
+| F1 | **0.7468** |
+| F2 | **0.8149** |
+| Balanced accuracy | **0.9258** |
+| Brier score | **0.0113** |
 
-### Scientific Evaluation Protocols (CWRU Track)
+The 0.31 cutoff was selected by F2 maximisation using five-fold out-of-fold training probabilities. At that cutoff, the held-out set contains 59 true positives, 9 false negatives, 31 false positives and 1,901 true negatives.
 
-- **Protocol A — Recording-Disjoint Four-Class:**
-  - Evaluates 4 health states (`Normal`, `Inner Race`, `Ball`, `Outer Race`) partitioned by `recording_id`.
-  - Assesses generalization across separate recording runs. Does not establish unseen physical bearing generalization.
-  - Balanced Accuracy: 99.39% · Macro-F1: 0.9914 · Brier Score: 0.0125.
-- **Protocol B — Specimen-Disjoint Three-Class:**
-  - Evaluates 3 fault modes (`Inner Race`, `Ball`, `Outer Race`; Normal excluded) partitioned by `derived_specimen_group`.
-  - Assesses fault diagnosis on held-out physical bearing specimens across 3-fold cross-validation.
-  - Balanced Accuracy: 78.24% · Macro-F1: 0.7780 · Brier Score: 0.7833. The two 0.014" race flaw recordings (IR_0.014 and OR_0.014) account for 93.5% of non-Ball errors (232/248) and 77.9% of total Protocol B classification errors (232/298) due to severe empirical vibration attenuation on the CWRU test bench.
-- **Protocol C — Operating-Condition Holdout:**
-  - Train on 0, 1, 2 HP motor loads &rarr; Test on unseen 3 HP motor load condition.
-  - Evaluates transfer across operating conditions; physical bearing specimens overlap across train and test.
-  - Balanced Accuracy: 98.60% · Macro-F1: 0.9800 · Brier Score: 0.0245.
+The lower threshold increases recall relative to the default 0.50 cutoff, while also increasing false alarms. The choice of threshold is an explicit operating trade-off, not a universal maintenance rule.
 
-### Canonical Identifiers and External Alias Mappings
+</details>
 
-| Domain | Canonical Identifier (Stage 3C Source of Truth) | Supported Aliases |
-|---|---|---|
-| **Dataset ID** | `ai4i_machine_failure` | `ai4i`, `ai4i_2020`, `ai4i_2020_raw` |
-| **Dataset ID** | `cwru_bearing` | `cwru`, `cwru_bearing_processed_v1` |
-| **Task ID** | `ai4i_machine_failure_classification` | `binary_classification`, `ai4i_failure_prediction` |
-| **Task ID** | `cwru_bearing_fault_4class` | `multiclass_classification`, `4class`, `cwru_4class` |
-| **Task ID** | `cwru_bearing_fault_3class` | `fault_diagnosis`, `3class`, `cwru_3class`, `three_class_fault_mode_diagnosis` |
-| **Model ID** | `ai4i_machine_failure_rf_production` | `ai4i_rf_production_v1`, `ai4i_production_rf` |
-| **Model ID** | `cwru_bearing_fault_4class_rf_v1` | `cwru_rf_4class_v1` |
-| **Model ID** | `cwru_bearing_fault_3class_rf_v1` | `cwru_rf_3class_v1` |
-| **Schema ID** | `ai4i_tabular_v1` | `ai4i_process_features_v1` |
-| **Schema ID** | `cwru_time_freq_16feat_v1` | `cwru_time_freq_16feat_v1` |
+### CWRU evaluation protocols
 
-### Security & Research Gating Policy
+| Protocol | Task / split | Balanced accuracy | Macro-F1 | Brier score |
+|---|---|---:|---:|---:|
+| A | Four-class, recording-disjoint | **99.39%** | 0.9914 | 0.0125 |
+| B | Three-class, specimen-disjoint | **78.24%** | 0.7780 | 0.7833 |
+| C | Four-class, 3 HP operating-condition holdout | **98.60%** | 0.9800 | 0.0245 |
 
-> **SECURITY DISCLOSURE:**  
-> The `ENABLE_CWRU_RESEARCH_INFERENCE` setting functions strictly as a **feature availability gate**, not an authentication or authorization mechanism. When enabled, the research prediction endpoint (`/api/v2/predict`) can execute research model inference without user identity verification. Deploying this application to public environments with research inference enabled without a dedicated API gateway, token-based authentication (OAuth2/JWT), or network-level access control constitutes an operational security risk. Research inference should remain **disabled (`false`)** in public production deployments until authorization infrastructure is provisioned.
+**Interpret these with the split design.** Protocol A separates recordings, not physical bearing specimens; the Normal class is represented by only one physical bearing specimen. Protocol C holds out the 3 HP operating condition but physical specimens overlap between train and test. Protocol B is the specimen-disjoint fault-mode protocol and is materially harder. The high Brier score in Protocol B also highlights poor probability calibration.
 
-### Unified V2 REST API Reference
+### Synthetic RUL evaluation
 
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v2/config` | Platform multi-track configuration and research gating status |
-| `GET` | `/api/v2/datasets` | Dataset registry catalog (licensing, availability, supported tasks) |
-| `GET` | `/api/v2/models` | Model registry catalog (lifecycle states, metrics, limitations, SHA-256) |
-| `GET` | `/api/v2/schemas` | Feature-schema registry (ordering, types, physical units) |
-| `GET` | `/api/v2/audit` | In-memory process-level prediction request audit trail |
-| `POST` | `/api/v2/predict` | Unified track-aware prediction endpoint (enforces isolation & gating) |
+| Metric | Held-out synthetic bearing |
+|---|---:|
+| MAE | **57.84 hours** |
+| RMSE | **82.91 hours** |
+| Test samples | 700 |
+| Uncertainty representation | Tree-ensemble dispersion, **uncalibrated** |
 
-#### Example V2 Prediction Request (CWRU Four-Class Benchmark Observation)
+The interval is not a calibrated coverage guarantee. It should be treated as a research uncertainty indicator only.
+
+---
+
+## Visual evaluation
+
+The plots below are generated from the repository's stored evaluation outputs.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Model comparison</strong><br/>
+      <img src="outputs/figures/model_comparison.png" alt="Logistic Regression and Random Forest model comparison" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>ROC curves</strong><br/>
+      <img src="outputs/figures/roc_curves.png" alt="ROC curves for predictive maintenance models" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>Precision–recall curves</strong><br/>
+      <img src="outputs/figures/precision_recall_curves.png" alt="Precision recall curves" width="100%" />
+    </td>
+    <td width="50%" valign="top">
+      <strong>Random Forest confusion matrix</strong><br/>
+      <img src="outputs/figures/confusion_matrix_rf_test_optimal.png" alt="Random Forest confusion matrix at selected threshold" width="100%" />
+    </td>
+  </tr>
+</table>
+
+---
+
+## Real-time telemetry and diagnostics
+
+The operational pipeline is designed around sensor-level ingestion rather than treating each HTTP request as an isolated model prediction.
+
+### Telemetry workflow
+
+1. Register an asset and one or more sensors.
+2. Submit scalar readings or a batch of vibration samples.
+3. Validate sample metadata and signal quality.
+4. Buffer samples per sensor and form sliding windows.
+5. Extract operational time- and frequency-domain features.
+6. Evaluate anomaly and diagnostic state.
+7. Persist relevant readings, features, alerts and audit events.
+
+### Built-in simulation conditions
+
+The simulator can generate repeatable examples of:
+- Stable baseline operation.
+- Increased vibration amplitude / imbalance.
+- Periodic impact behaviour associated with an outer-race-style defect.
+- Impulsive disturbances.
+- Rotational-frequency shifts.
+- Intermittent sampling gaps.
+- Sensor disconnection / flatline.
+
+For the vibration demo, the documented configuration uses 2,048 Hz samples, 2,048-sample windows and 50% overlap. Consecutive windows therefore share samples and are correlated; they must not be treated as independent observations.
+
+### Diagnostics and alert handling
+
+- Robust baseline statistics and anomaly scoring.
+- Alert hysteresis requiring repeated anomalous windows before alert creation.
+- Alert lifecycle operations: acknowledge and resolve, with role checks and audit records.
+- Local feature attribution using Saabas-style greedy decision-tree path decomposition.
+
+The attribution method is **not TreeSHAP**, does not provide causal explanations and should not be interpreted as proof of a physical failure mechanism.
+
+### MQTT boundary
+
+An MQTT adapter is included as an integration point, with simulated message handling for development. A live external broker, plant sensor network and device provisioning are infrastructure integrations; they are not automatically supplied by this repository.
+
+---
+
+## Application and access control
+
+The Next.js dashboard contains seven views: Overview, Assets, Monitoring, Diagnostics, Intelligence, Data & Audit, and Simulator.
+
+The backend protects operational actions with signed bearer tokens and role-based access control:
+
+| Role | Access level |
+|---|---|
+| VIEWER | Read-only monitoring, assets and diagnostic information |
+| OPERATOR | Inference, simulator operation and alert acknowledgement |
+| MAINTAINER | Asset/sensor management and alert resolution |
+| ADMIN | User administration and privileged audit access |
+
+Security implementation includes:
+- HMAC-SHA256 signed JWTs with explicit claim validation.
+- PBKDF2-HMAC-SHA256 password hashing with 600,000 iterations.
+- Random per-user salts and constant-time password verification.
+- Password-length and blocklist checks for production bootstrap credentials.
+- Token revocation and role checks.
+- Sliding-window request throttling and audit records for security-relevant actions.
+
+Production settings are validated at startup. Never commit database connection strings, JWT secrets, bootstrap credentials or local environment files.
+
+---
+
+## Technology stack
+
+| Layer | Main technologies |
+|---|---|
+| Frontend | Next.js 14 · React 18 · TypeScript · Tailwind CSS · Recharts |
+| API | Python 3.12 · FastAPI · Pydantic |
+| Machine learning | scikit-learn · NumPy · Pandas · SciPy · Joblib |
+| Signal processing | NumPy · SciPy · operational feature extraction |
+| Data analysis | Mann–Whitney U · Benjamini–Hochberg FDR · Chi-square |
+| Persistence | SQLite (local/test) · PostgreSQL with Psycopg 3 (production) |
+| Security | JWT HS256 · PBKDF2-HMAC-SHA256 · RBAC |
+| Testing | pytest · HTTPX · Vitest · Testing Library |
+| Deployment tooling | Vercel-compatible split frontend/backend · Docker |
+
+---
+
+## Run locally
+
+### Requirements
+
+- Python **3.12**
+- Node.js and npm compatible with the frontend lockfile
+- Git
+
+### 1. Clone and prepare the backend
+
 ```bash
-curl -X POST http://localhost:8000/api/v2/predict \
-  -H "Content-Type: application/json" \
-  -d '{
-    "dataset_id": "cwru_bearing",
-    "task_id": "cwru_bearing_fault_4class",
-    "records": {
-      "de_rms": 0.07125,
-      "de_peak_to_peak": 0.48801,
-      "de_kurtosis": 2.86839,
-      "de_skewness": -0.03933,
-      "de_crest_factor": 3.52007,
-      "de_shape_factor": 1.25177,
-      "de_impulse_factor": 4.40632,
-      "de_margin_factor": 5.21243,
-      "spectral_centroid": 3047.08,
-      "spectral_spread": 1633.81,
-      "resonance_band_magnitude_kurtosis": 191.47,
-      "bpfo_envelope_power": 76.13,
-      "bpfi_envelope_power": 13.08,
-      "two_bsf_envelope_power": 13.06,
-      "shaft_harmonics_ratio": 0.000062,
-      "high_freq_resonance_ratio": 0.6983
-    }
-  }'
+git clone https://github.com/nafisdevtale/predictive-maintenance-intelligence.git
+cd predictive-maintenance-intelligence
+
+python3.12 -m venv .venv
+source .venv/bin/activate
+
+python -m pip install --upgrade pip
+pip install -r requirements-dev.txt
+```
+
+The local backend uses SQLite by default. The dataset and pre-trained model artifacts are included in the repository. To refresh the AI4I dataset from UCI, use the downloader documented in data/README.md.
+
+### 2. Configure local environment
+
+Set the following in your shell. Use local-only values; do not commit them.
+
+```bash
+export ENVIRONMENT=development
+export DATABASE_PATH=data/production_maintenance.db
+export ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+export ENABLE_CWRU_RESEARCH_INFERENCE=false
+
+# Supply private local development secrets before using authentication:
+export JWT_SECRET_KEY="replace-with-a-random-local-secret-of-at-least-32-characters"
+export BOOTSTRAP_ADMIN_PASSWORD="replace-with-a-strong-local-admin-passphrase"
+export BOOTSTRAP_OPERATOR_PASSWORD="replace-with-a-strong-local-operator-passphrase"
+```
+
+### 3. Start FastAPI
+
+In the repository root:
+
+```bash
+uvicorn app:app --host 127.0.0.1 --port 8000 --reload
+```
+
+Local API documentation is available at:
+- Swagger UI: http://localhost:8000/docs
+- ReDoc: http://localhost:8000/redoc
+- Liveness: http://localhost:8000/api/v2/health/live
+- Readiness: http://localhost:8000/api/v2/health/ready
+
+### 4. Start the Next.js dashboard
+
+Open a second terminal:
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+The dashboard runs at http://localhost:3000 and calls the backend at http://localhost:8000 by default.
+
+---
+
+## API map
+
+The API is organised by domain. All protected operations require a valid bearer token and the appropriate role.
+
+| Prefix / endpoint group | Purpose |
+|---|---|
+| /api/overview · /api/model/metrics · /api/statistics | Legacy AI4I overview and evaluation endpoints |
+| /api/v2/config · /datasets · /models · /schemas | Track, dataset, model and feature-schema registries |
+| /api/v2/predict | Versioned, track-aware inference |
+| /api/v2/telemetry | Assets, sensors, scalar readings, vibration batches, windows and quality state |
+| /api/v2/diagnostics | Condition summaries, trends, alerts and model explanations |
+| /api/v2/rul | RUL model metadata, prediction, trajectory and benchmark provenance |
+| /api/v2/auth | Login, session identity, logout and user administration |
+| /api/v2/health | Liveness and readiness probes |
+| /api/v2/metrics | Backend and telemetry observability metrics |
+
+For request and response schemas, run the API locally and inspect the generated OpenAPI documentation at /docs. In production mode, interactive API documentation is disabled by the application configuration.
+
+---
+
+## Production deployment
+
+The repository is structured for a split deployment:
+
+- **Frontend project:** deploy the Next.js application with the Vercel project root set to frontend/.
+- **Backend project:** deploy the FastAPI application from the repository root, where app.py and requirements.txt are located.
+- **Database:** production mode requires a PostgreSQL DATABASE_URL. Local SQLite is not used as a silent production fallback.
+
+### Required production configuration
+
+| Variable | Purpose |
+|---|---|
+| ENVIRONMENT=production | Enables fail-closed production configuration |
+| DATABASE_URL | PostgreSQL connection URL |
+| JWT_SECRET_KEY | High-entropy signing key, at least 32 characters |
+| BOOTSTRAP_ADMIN_PASSWORD | Initial admin passphrase, at least 15 characters and not blocklisted |
+| BOOTSTRAP_OPERATOR_PASSWORD | Initial operator passphrase, at least 15 characters and not blocklisted |
+| ALLOWED_ORIGINS | Exact frontend origin(s); do not use wildcard CORS in production |
+| ENABLE_CWRU_RESEARCH_INFERENCE=false | Keeps the CWRU research track gated by default |
+
+Apply or validate PostgreSQL schema migrations and seed initial accounts from a trusted environment:
+
+```bash
+python -m src.storage.postgres_bootstrap
+```
+
+For a read-only connectivity and schema check:
+
+```bash
+python -m src.storage.postgres_bootstrap --check-only
+```
+
+Set real secrets in the deployment provider's secret manager. Do not paste production values into shell history, issue trackers or this README.
+
+The repository also includes a Dockerfile for container packaging. The active production database selector requires PostgreSQL when production mode is enabled; review the deployment configuration against src/storage/db.py before using a container host or older SQLite-only deployment instructions.
+
+---
+
+## Tests and quality checks
+
+Run the backend test suite from the repository root:
+
+```bash
+PYTHONPATH=. pytest
+```
+
+Run frontend checks:
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run build
+```
+
+The test suite covers data validation, feature engineering, model pipelines, evaluation, inference contracts, telemetry, alerts, authentication, role permissions, persistence and frontend views. A test command should be run in the target environment before treating a build as verified.
+
+---
+
+## Data, research and provenance
+
+### AI4I 2020 Predictive Maintenance Dataset
+
+- Source: [UCI Machine Learning Repository — AI4I 2020](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)
+- DOI: [10.24432/C5HS5C](https://doi.org/10.24432/C5HS5C)
+- Licence: CC BY 4.0
+- Dataset documentation and schema: [data/README.md](data/README.md)
+
+### CWRU Bearing Data Center
+
+The CWRU track uses bearing vibration benchmark recordings and documents its cohort harmonisation, task labels, split protocols and calibration limitations in the model metadata and research tests. See the model metadata under models/cwru/.
+
+### RUL provenance
+
+The current RUL estimator uses synthetic degradation trajectories. It does not consume raw NASA IMS bearing files. The model metadata under models/rul/ records this provenance and its uncalibrated uncertainty method.
+
+---
+
+## Repository map
+
+```text
+predictive-maintenance-intelligence/
+├── app.py                      # FastAPI application entrypoint
+├── src/
+│   ├── data/                   # Dataset download and validation
+│   ├── features/               # Feature engineering and leakage boundaries
+│   ├── models/                 # AI4I pipelines and prediction service
+│   ├── inference/              # Track-aware inference and adapters
+│   ├── registry/               # Dataset, model and schema registries
+│   ├── telemetry/              # Buffers, ingestion, quality and MQTT adapter
+│   ├── diagnostics/            # Anomaly scoring, alerts and explainability
+│   ├── rul/                    # Bearing degradation and RUL research
+│   ├── security/               # Authentication, tokens and RBAC
+│   ├── storage/                # SQLite / PostgreSQL persistence
+│   └── observability/          # Health and metrics endpoints
+├── frontend/                   # Next.js 14 dashboard
+├── data/                       # AI4I dataset and provenance
+├── models/                     # Serialized models and metadata
+├── outputs/                    # Evaluation JSON, statistics and figures
+├── tests/                      # Backend tests
+├── docs/                       # Deployment and engineering notes
+├── requirements.txt            # Backend runtime dependencies
+├── requirements-dev.txt        # Development and testing dependencies
+└── Dockerfile                  # Backend container image
 ```
 
 ---
 
-## ⚡ Stage 4: Advanced Predictive Intelligence, Real-Time Telemetry & Production Readiness
+## Limitations worth keeping visible
 
-The platform includes an enterprise telemetry ingestion, predictive diagnostics, remaining useful life (RUL) prognostics, and production security subsystem:
-
-### 1. Telemetry Ingestion & Simulator Conditions
-
-The real-time vibration simulator generates 2,048 Hz synthetic acceleration signals spanning exactly **7 deterministic operational conditions** across 4 distinct categories:
-
-1. **Signal Operating Condition (1):**
-   - `STABLE_BASELINE` (*"Nominal Baseline (Steady Operation)"*): Stationary Gaussian background noise with nominal shaft rotational harmonics.
-2. **Abnormal Vibration Conditions (4):**
-   - `INCREASED_AMPLITUDE` (*"Increased Vibration (Unbalance)"*): Amplified fundamental rotational harmonic ($1\times$ RPM unbalance).
-   - `INCREASED_PERIODIC_VIBRATION` (*"Periodic Impacting (Outer Race Defect)"*): Repetitive outer race shock impacts at BPFO harmonics with exponentially decaying ring-down envelopes.
-   - `IMPULSIVE_DISTURBANCES` (*"Impulsive Transients (Cavitation / Debris)"*): Random high-kurtosis non-periodic impulsive spikes.
-   - `FREQUENCY_SHIFTED_VIBRATION` (*"Frequency Shift (Speed Variation)"*): Shifted rotational frequency modeling operational speed drift.
-3. **Data-Quality Condition (1):**
-   - `INTERMITTENT_SAMPLING_GAPS` (*"Telemetry Packet Loss (Sampling Gaps)"*): Periodic telemetry packet drops and sampling gaps.
-4. **Sensor State Condition (1):**
-   - `SENSOR_DISCONNECTION` (*"Sensor Disconnection (Flatline)"*): Zero-signal flatline simulating transducer disconnection or lead breakage.
-
-### 2. Alert Hysteresis & Overlapping Window Debouncing
-
-- **Windowing Parameters:** Sliding window size $N = 2,048$ samples, sampling rate $f_s = 2,048\text{ Hz}$ ($t_{\text{win}} = 1.0\text{ s}$), 50% overlap ($S = 1,024$ samples, $t_{\text{stride}} = 0.5\text{ s}$).
-- **Non-Independence:** Consecutive windows share 1,024 samples (50% sample reuse), making consecutive feature vectors temporally and statistically correlated rather than independent observations.
-- **Operational Debounce Mechanism ($K=3$):** The alert state machine requires $K = 3$ consecutive anomalous windows before transitioning an alert to `CREATED`.
-  - *Transient Filtering:* For clean, non-ringing disturbances lasting $\tau < 0.5\text{ s}$, the perturbation appears in at most 2 consecutive overlapping windows, resetting the counter to 0 on the subsequent nominal window.
-  - *Scientific Limitation & Ring-Down:* $K=3$ acts as an operational debounce filter, **NOT a mathematical guarantee of universal transient immunity or statistical independence**. Physical impacts that excite structural resonance, mechanical ringing, or transducer filter ring-down can contaminate 3 or more consecutive windows, triggering an alert.
-- **Alert Timing Disambiguation (Preventing Conflation):**
-  1. *Initial Window Formation Time:* $t_{\text{win}} = N / f_s = 2,048 / 2,048 = 1.0\text{ second}$ (time required to fill the first complete buffer).
-  2. *Subsequent Evaluation Interval (Stride Duration):* $t_{\text{stride}} = S / f_s = 1,024 / 2,048 = 0.5\text{ seconds}$ (time between successive sliding window evaluations).
-  3. *Evaluation-to-Alert Latency:* $(K - 1) \times t_{\text{stride}} = (3 - 1) \times 0.5\text{ s} = 1.0\text{ second}$ (elapsed time from the 1st anomalous evaluation to the 3rd anomalous evaluation).
-  4. *Total Elapsed Signal-Onset-to-Alert Time:* $t_{\text{total}} = t_{\text{win}} + (K - 1) \times t_{\text{stride}} = 1.0\text{ s} + 2 \times 0.5\text{ s} = 2.0\text{ seconds}$ (idealized duration from the onset of a sustained abnormal vibration signal to alert creation).
-  - *Operational Timing Disclaimer:* These calculated values are idealized analytical estimates under the stated synchronous windowing and stride assumptions with zero transport/queuing delays. They do NOT represent a guaranteed maximum detection latency under physical edge computing conditions where network buffering, thread scheduling jitter, or ingest backpressure may occur.
-
-### 3. Model Explainability Formulation
-
-- Feature attributions are computed via **Saabas greedy decision-tree path decomposition** (`treeinterpreter` formulation), satisfying the additive local attribution identity:
-  $$\sum_{i=1}^{P} \phi_i + \text{Base Value} = \hat{p}(\text{Failure})$$
-- *Scientific Disclaimer:* This method decomposes tree decision paths greedily. It explicitly disclaims Scott Lundberg's TreeSHAP (game-theoretic Shapley values with conditional expectations) and makes no causal assertions regarding physical failure mechanisms.
-
-### 4. Remaining Useful Life (RUL) Prognostics & Provenance
-
-- **Human-Readable Identity:** **Synthetic Bearing Degradation RUL** (primary ID: `synthetic_bearing_rul_rf_v1`; backward-compatible alias: `nasa_ims_bearing_rul_rf_v1`).
-- **Dataset Source:** Calibrated simulation prototype (`synthetic_bearing_degradation_v1`) parameterized from published run-to-failure characteristics of Rexnord ZA-2115 rolling bearings under steady radial load.
-- **Provenance Disclosure:** The RUL model was trained on physically motivated synthetic degradation trajectories, NOT raw NASA IMS ASCII/binary sensor files. The physical NASA IMS bearing dataset is registered as a planned candidate integration (`PLANNED_CANDIDATE`).
-- **Evaluation:** Evaluated on held-out synthetic test bearing 4 (MAE: 57.84 hours, RMSE: 82.91 hours). Prediction intervals reflect uncalibrated tree ensemble dispersion (`TREE_ENSEMBLE_DISPERSION_UNCALIBRATED`; 10th and 90th percentiles across 100 decision trees), not calibrated coverage intervals.
-
-### 5. Healthy Baseline & Anomaly Severity Disclosures
-
-- **Baseline Provenance:** The default operational baseline (`PUMP-01`, Flowserve 100-80-250 slurry pump) represents an **illustrative synthetic engineering testbed mockup**, not manufacturer-certified calibration data.
-- **Thresholds:** Anomaly severity tiers ($[0.0, 0.35)$ `NORMAL`, $[0.35, 0.65)$ `WARNING`, $[0.65, 1.00]$ `CRITICAL`) are development engineering heuristics, not ISO 10816 certified boundary limits.
-
-### 6. Production Security & Token Lifecycle
-
-- **NIST SP 800-63B-4 Password Security:**
-  - Enforces a minimum of 15 characters for single-factor authentication (passwords/passphrases). (NIST permits 8 characters only when multi-factor authentication is configured).
-  - Permits long passphrases up to 128 characters without arbitrary character composition rules.
-  - Rejects candidate passwords against a blocklist of common, dictionary, and compromised credentials.
-  - *Blocklist Scope & Extensibility Disclosure:* The built-in blocklist (`COMMON_PASSWORDS_BLOCKLIST`) is a curated static baseline (32 items) designed for defense-in-depth, NOT a comprehensive dictionary of billions of compromised credentials. For production environments requiring full coverage, operators can point `PASSWORD_BLOCKLIST_FILE` to an offline wordlist without introducing runtime external network egress.
-- **Bootstrap Abort:** In `ENVIRONMENT=production`, application startup immediately aborts if `JWT_SECRET_KEY` is missing/default/short (< 32 chars) or if `BOOTSTRAP_ADMIN_PASSWORD` / `BOOTSTRAP_OPERATOR_PASSWORD` are missing, default, or fail NIST SP 800-63B requirements (< 15 chars or blocklisted).
-- **PBKDF2 Auto-Upgrade:** On login, legacy 100,000-iteration PBKDF2 password hashes are transparently upgraded to 600,000 iterations with a fresh 16-byte random salt and saved in SQLite without account recreation. Failed authentication attempts never modify stored credentials.
-- **Signed Tokens:** Tokens strictly encode standard JWT claims (`alg="HS256"`, `jti`, `sub`, `username`, `role`, `iss`, `aud`, `iat`, `exp`) signed via HMAC-SHA256. Verifier enforces algorithm check (`HS256` only; rejects `"none"` and asymmetric algorithms), claims validation, and key rotation rejection.
-- **Single-Host SQLite Revocation Constraint:** Token revocation on logout is persisted to the local SQLite `revoked_tokens` table. Multi-host / multi-pod horizontal deployments require an external shared store (such as Redis or PostgreSQL); SQLite persistence alone is not a distributed session architecture.
+1. **AI4I is synthetic.** Its 10,000 observations are benchmark data, not a live industrial historian.
+2. **The baseline machine is illustrative.** Severity bands and thresholds are engineering heuristics, not ISO-certified vibration limits or manufacturer-calibrated setpoints.
+3. **CWRU results are protocol-dependent.** Recording-disjoint and operating-condition holdout results do not establish generalisation to unseen physical bearing specimens. The three-class specimen-disjoint result is lower and its probabilities are uncalibrated.
+4. **RUL is synthetic research.** The model is not trained on raw NASA IMS data, and its tree-dispersion intervals are not calibrated prediction intervals.
+5. **Telemetry simulation is not field validation.** External sensors, broker infrastructure, network reliability, calibration and plant-specific acceptance testing remain separate engineering work.
+6. **Explainability is not causality.** Saabas-style path attributions describe model contributions, not physical root causes.
 
 ---
 
-## 🧪 Automated Test Suite Execution
+## Author
 
-```bash
-# Run all Python unit, integration, compatibility, and consistency tests
-PYTHONPATH=. .venv/bin/pytest
+**Nafis Devtale** — Instrumentation & Control Engineering, embedded systems, industrial automation and applied machine learning.
 
-# Run frontend ESLint and Next.js static build check
-cd frontend && npm run lint && npm run build
-```
+- [GitHub](https://github.com/nafisdevtale)
+- [LinkedIn](https://www.linkedin.com/in/nafisdevtale07/)
+- [Email](mailto:nafisdevtale7@gmail.com)
 
+<p align="center">
+  <sub>Built to make the modelling, data boundaries and engineering trade-offs visible — not to hide them behind a prediction score.</sub>
+</p>
