@@ -1,7 +1,7 @@
-# UCI AI4I 2020 Predictive Maintenance Dataset
+# UCI AI4I 2020 MECHVISTA Dataset
 
 ## 1. Official Dataset Source & Attribution
-* **Dataset Name:** AI4I 2020 Predictive Maintenance Dataset
+* **Dataset Name:** AI4I 2020 MECHVISTA Dataset
 * **Creators / Authors:** Stephan Matzka
 * **Institution:** Hochschule für Technik und Wirtschaft Berlin, School of Engineering - Technology and Life, Berlin, Germany
 * **Host:** UCI Machine Learning Repository
@@ -11,7 +11,7 @@
 * **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 ### Primary Publication Citation
-> Matzka, S. (2020). *Explainable Artificial Intelligence for Predictive Maintenance Applications*. Third International Conference on Artificial Intelligence for Industries (AI4I 2020), pp. 69-74. IEEE. DOI: 10.1109/AI4I49448.2020.00023.
+> Matzka, S. (2020). *Explainable Artificial Intelligence for MECHVISTA Applications*. Third International Conference on Artificial Intelligence for Industries (AI4I 2020), pp. 69-74. IEEE. DOI: 10.1109/AI4I49448.2020.00023.
 
 ---
 
@@ -35,7 +35,7 @@ This fetches the official ZIP archive directly from the UCI repository, validate
 1. Download the ZIP file from: `https://archive.ics.uci.edu/static/public/601/ai4i%2B2020%2Bpredictive%2Bmaintenance%2Bdataset.zip`
 2. Unzip the archive.
 3. Move `ai4i2020.csv` directly into this directory:
-   `predictive-maintenance-intelligence/data/ai4i2020.csv`
+   `MECHVISTA/data/ai4i2020.csv`
 
 ---
 
