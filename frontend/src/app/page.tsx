@@ -283,7 +283,7 @@ export default function Home() {
             </div>
             <div>
               <h1 className="text-xs font-bold text-white tracking-wide uppercase">
-                Predictive Maintenance
+                MECHVISTA
               </h1>
               <p className="text-[10px] text-slate-400 font-medium">Multi-Track Intelligence</p>
             </div>
@@ -412,7 +412,7 @@ export default function Home() {
             PM
           </div>
           <div>
-            <h1 className="text-xs font-bold tracking-wide">Predictive Maintenance</h1>
+            <h1 className="text-xs font-bold tracking-wide">MECHVISTA</h1>
             <p className="text-[10px] text-slate-400">
               {activeTrack === "ai4i" ? "AI4I Track" : "CWRU Track"} &middot; {currentNav.label}
             </p>
@@ -604,7 +604,7 @@ export default function Home() {
         <footer className="bg-white border-t border-slate-200 py-4 px-6 text-center text-xs text-slate-500 mt-auto">
           <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
             <span>
-              Predictive Maintenance Intelligence &middot; Unified Multi-Dataset Architecture (AI4I 2020 &amp; CWRU Bearing)
+              MECHVISTA &middot; Unified Multi-Dataset Architecture (AI4I 2020 &amp; CWRU Bearing)
             </span>
             <div className="flex items-center gap-3 text-[11px] text-slate-400">
               <span className="font-mono">FastAPI Backend v2.0.0</span>
