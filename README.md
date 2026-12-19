@@ -337,16 +337,6 @@ The backend provisions these account usernames when its user database is first i
 
 **PostgreSQL deployment note:** The FastAPI runtime does not automatically create PostgreSQL users. Initial accounts are provisioned explicitly from a trusted operations environment with `python -m src.storage.postgres_bootstrap`, using `DATABASE_URL`, `BOOTSTRAP_ADMIN_PASSWORD` and `BOOTSTRAP_OPERATOR_PASSWORD`. This command creates the two accounts only when the users table is empty; it reports existing accounts and does not reset their passwords. The API currently has no self-service password-reset endpoint.
 
-### Local development defaults only
-
-For a fresh local SQLite development database, when the bootstrap variables are not set, the non-production defaults are:
-
-| Account | Username | Local-only password |
-|---|---|---|
-| Administrator | `admin` | `AdminPass123!` |
-| Operator | `operator` | `OperatorPass123!` |
-
-These local defaults are **not production credentials**. For a local setup, preferably set your own values for `BOOTSTRAP_ADMIN_PASSWORD` and `BOOTSTRAP_OPERATOR_PASSWORD` before the first application startup. If the local users table already contains accounts, changing those variables will not reset existing passwords.
 
 ---
 
