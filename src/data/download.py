@@ -1,5 +1,5 @@
 """
-Data acquisition module for the UCI AI4I 2020 Predictive Maintenance dataset.
+Data acquisition module for the UCI AI4I 2020 MECHVISTA dataset.
 Safely downloads, verifies, and extracts the dataset into data/ai4i2020.csv.
 """
 
@@ -26,7 +26,7 @@ UCI_ZIP_URLS = [
 
 def download_dataset(target_path: Path = RAW_DATA_PATH, force: bool = False) -> Path:
     """
-    Downloads the official UCI AI4I 2020 Predictive Maintenance dataset archive,
+    Downloads the official UCI AI4I 2020 MECHVISTA dataset archive,
     safely validates the ZIP structure, and extracts ai4i2020.csv.
 
     Parameters
@@ -46,7 +46,7 @@ def download_dataset(target_path: Path = RAW_DATA_PATH, force: bool = False) -> 
         return target_path
 
     target_path.parent.mkdir(parents=True, exist_ok=True)
-    headers = {"User-Agent": "Predictive-Maintenance-Intelligence-System/1.0"}
+    headers = {"User-Agent": "MECHVISTA/1.0"}
 
     download_success = False
     last_error = None
