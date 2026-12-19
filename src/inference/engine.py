@@ -1,5 +1,5 @@
 """
-Track-Aware Inference Engine for Predictive Maintenance Intelligence System.
+Track-Aware Inference Engine for MECHVISTA.
 Orchestrates request validation, compatibility checks, model resolution, adapter execution,
 and audit record generation across independent dataset tracks.
 """
