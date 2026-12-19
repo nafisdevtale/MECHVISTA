@@ -1,5 +1,5 @@
 """
-Dataset Registry for Predictive Maintenance Intelligence System.
+Dataset Registry for MECHVISTA.
 Maintains identity, provenance, licensing, supported tasks, and physical availability
 for independent industrial machine-learning tracks.
 """
@@ -80,7 +80,7 @@ class DatasetRegistry:
         self.register_dataset(
             DatasetRecord(
                 dataset_id="ai4i_machine_failure",
-                dataset_name="AI4I 2020 Predictive Maintenance Dataset",
+                dataset_name="AI4I 2020 MECHVISTA Dataset",
                 source="UCI Machine Learning Repository (Dua and Graff, 2019 / Matzka, 2020)",
                 dataset_version="1.0.0",
                 licence="Creative Commons Attribution 4.0 International (CC BY 4.0)",
