@@ -1,5 +1,5 @@
 """
-FastAPI application for Predictive Maintenance Intelligence System.
+FastAPI application for MECHVISTA.
 Root entrypoint designed for local execution and serverless Vercel deployment.
 Provides stateless condition monitoring, live simulation stepping, and analytical reports.
 """
@@ -125,7 +125,7 @@ async def lifespan(app: FastAPI):
 is_prod = is_production_environment()
 
 app = FastAPI(
-    title="Predictive Maintenance Intelligence API",
+    title="MECHVISTA API",
     description="Statistical Condition-Based Monitoring and Anomaly Estimation API (UCI AI4I 2020 Benchmark)",
     version="1.0.0",
     lifespan=lifespan,
@@ -208,7 +208,7 @@ class SimulatorStepRequest(BaseModel):
 @app.get("/")
 def root():
     return {
-        "service": "Predictive Maintenance Intelligence API",
+        "service": "MECHVISTA API",
         "status": "online",
         "documentation": "/docs",
         "version": "1.0.0",
@@ -252,7 +252,7 @@ def get_overview(
     predictor = get_predictor()
 
     return {
-        "dataset_name": "UCI AI4I 2020 Predictive Maintenance Dataset",
+        "dataset_name": "UCI AI4I 2020 MECHVISTA Dataset",
         "doi": "https://doi.org/10.24432/C5HS5C",
         "license": "CC BY 4.0",
         "total_observations": 10000,
@@ -436,7 +436,7 @@ def get_v2_platform_config(
     """
     cwru_enabled = is_cwru_research_enabled()
     return {
-        "service": "Predictive Maintenance Intelligence API v2",
+        "service": "MECHVISTA API v2",
         "version": "2.0.0",
         "research_gating": {
             "cwru_research_enabled": cwru_enabled,
