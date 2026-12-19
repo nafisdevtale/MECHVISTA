@@ -181,6 +181,16 @@ The lower threshold increases recall relative to the default 0.50 cutoff, while 
 
 **Interpret these with the split design.** Protocol A separates recordings, not physical bearing specimens; the Normal class is represented by only one physical bearing specimen. Protocol C holds out the 3 HP operating condition but physical specimens overlap between train and test. Protocol B is the specimen-disjoint fault-mode protocol and is materially harder. The high Brier score in Protocol B also highlights poor probability calibration.
 
+<details>
+<summary><strong>How to read the CWRU protocols</strong> — what each split does and does not test</summary>
+
+- **Protocol A — recording-disjoint:** separates recording runs. It is useful for checking consistency across runs, but it does not test generalisation to a completely unseen physical bearing. The Normal class has only one physical bearing specimen in the available cohort.
+- **Protocol B — specimen-disjoint:** holds bearing specimens out of training. This is the most direct of the three protocols for testing specimen-level separation, and it produces the lower, more challenging result shown above.
+- **Protocol C — operating-condition holdout:** trains on 0, 1 and 2 HP loads and evaluates on the held-out 3 HP condition. Because bearing specimens overlap, it tests operating-load transfer rather than unseen-bearing transfer.
+
+The four-class and three-class models are different tasks. The three-class task excludes Normal and must not be used to distinguish healthy from faulty bearings.
+</details>
+
 ### Synthetic RUL evaluation
 
 | Metric | Held-out synthetic bearing |
@@ -191,6 +201,14 @@ The lower threshold increases recall relative to the default 0.50 cutoff, while 
 | Uncertainty representation | Tree-ensemble dispersion, **uncalibrated** |
 
 The interval is not a calibrated coverage guarantee. It should be treated as a research uncertainty indicator only.
+
+<details>
+<summary><strong>RUL provenance and interval interpretation</strong></summary>
+
+The model is trained on generated bearing-degradation trajectories with a bearing-disjoint train/test protocol. The synthetic trajectories are parameterised from published run-to-failure characteristics; they are not raw NASA IMS files.
+
+The reported lower/upper interval is derived from dispersion across the tree ensemble. It has not been calibrated to a target coverage level, so it should not be described as an 80% or 90% confidence interval. The held-out error values are specific to the synthetic evaluation set.
+</details>
 
 ---
 
@@ -249,6 +267,17 @@ The simulator can generate repeatable examples of:
 - Sensor disconnection / flatline.
 
 For the vibration demo, the documented configuration uses 2,048 Hz samples, 2,048-sample windows and 50% overlap. Consecutive windows therefore share samples and are correlated; they must not be treated as independent observations.
+
+<details>
+<summary><strong>Windowing, overlap and alert timing assumptions</strong></summary>
+
+- Window length: 2,048 samples at 2,048 Hz, equivalent to a 1-second window.
+- Overlap: 50%, so the next evaluation begins after 1,024 new samples (0.5 seconds).
+- Alert debounce: the hysteresis logic requires three consecutive anomalous window evaluations before creating an alert.
+- Under ideal synchronous conditions, a sustained abnormal signal takes approximately 2 seconds from signal onset to alert creation: 1 second to fill the first window, then two 0.5-second evaluation strides.
+
+These are analytical timing estimates, not a guaranteed physical detection latency. Transport delay, queueing, scheduling jitter, data-quality rejection and structural ringing can change observed timing.
+</details>
 
 ### Diagnostics and alert handling
 
@@ -427,6 +456,18 @@ python -m src.storage.postgres_bootstrap --check-only
 ```
 
 Set real secrets in the deployment provider's secret manager. Do not paste production values into shell history, issue trackers or this README.
+
+<details>
+<summary><strong>Split Vercel project layout</strong> — deployment shape</summary>
+
+1. **Backend project:** connect this repository and use the repository root. The FastAPI entrypoint is app.py and production dependencies are in requirements.txt. The root .vercelignore excludes frontend assets, tests, raw/local data and figure files from the backend bundle.
+2. **Frontend project:** connect the same repository and set the project root directory to frontend/. Configure NEXT_PUBLIC_API_BASE_URL to the deployed backend URL, without a trailing slash.
+3. **Database:** attach a PostgreSQL database and set DATABASE_URL in the backend environment.
+4. **CORS:** set ALLOWED_ORIGINS to the exact deployed frontend origin. Avoid wildcard origins for public production deployments.
+5. **Research gate:** leave ENABLE_CWRU_RESEARCH_INFERENCE=false unless the CWRU research endpoint is intentionally being made available.
+
+Run the PostgreSQL bootstrap/migration command from a trusted environment with the database URL and bootstrap secrets available. Production mode disables interactive API documentation; use local development or the health and readiness endpoints for verification.
+</details>
 
 The repository also includes a Dockerfile for container packaging. The active production database selector requires PostgreSQL when production mode is enabled; review the deployment configuration against src/storage/db.py before using a container host or older SQLite-only deployment instructions.
 
