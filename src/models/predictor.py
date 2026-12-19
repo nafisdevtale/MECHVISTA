@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Union
 import joblib
 import numpy as np
+import sklearn
 import pandas as pd
 from sklearn.pipeline import Pipeline
 
@@ -57,12 +58,21 @@ class ProductionPredictor:
             raise RuntimeError(f"Failed to read metadata JSON from '{self.metadata_path}': {e}")
 
         # Strict validation of metadata content (never silently fall back)
-        required_keys = ["selected_model", "selected_pipeline_path", "selected_threshold"]
+        required_keys = ["selected_model", "selected_pipeline_path", "selected_threshold", "scikit_learn_version"]
         for key in required_keys:
             if key not in self.metadata:
                 raise RuntimeError(f"Corrupted metadata: missing required key '{key}' in {self.metadata_path}")
 
         self.model_name = self.metadata["selected_model"]
+        expected_sklearn_version = str(self.metadata["scikit_learn_version"])
+        runtime_sklearn_version = sklearn.__version__
+        if runtime_sklearn_version != expected_sklearn_version:
+            raise RuntimeError(
+                "scikit-learn version mismatch: the serialized model was trained with "
+                f"{expected_sklearn_version}, but the runtime has {runtime_sklearn_version}. "
+                f"Install scikit-learn=={expected_sklearn_version} to load this artifact."
+            )
+
         try:
             self.threshold = float(self.metadata["selected_threshold"])
         except (ValueError, TypeError):
